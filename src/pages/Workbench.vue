@@ -7,6 +7,7 @@ import FieldInput from '../components/FieldInput.vue'
 import ResultPanel from '../components/ResultPanel.vue'
 import ScenarioPicker from '../components/ScenarioPicker.vue'
 import SectionHead from '../components/SectionHead.vue'
+import FrameChoiceBoard from '../components/FrameChoiceBoard.vue'
 
 const app = useWorkspace()
 const scenarioIndex = ref(0)
@@ -31,8 +32,9 @@ function submit() {
 <template>
   <main>
     <SectionHead :title="meta.modules[2]" hint="选择方案与输入记录，生成可以复核的结果。" />
-    <div class="work-grid">
-      <form class="panel" novalidate @submit.prevent="submit">
+    <FrameChoiceBoard />
+    <div class="work-grid crop-calc-grid">
+      <form id="crop-calc" class="panel" novalidate @submit.prevent="submit">
         <h2>演算方案</h2><ScenarioPicker :active="scenarioIndex" @choose="choose" />
         <div class="form-grid compact">
           <FieldInput v-for="field in controls" :key="field.key" :field="field" :value="values[field.key] ?? ''"

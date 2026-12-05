@@ -3,11 +3,13 @@ import { computed } from 'vue'
 import { meta } from '../core/workspace'
 import { evaluate } from '../domain/analysis'
 import { scenarios } from '../domain/controls'
+import { boardOf, pendingChoices } from '../domain/frame'
 import { useWorkspace } from '../store'
 import PlotPanel from '../components/PlotPanel.vue'
 
 const app = useWorkspace()
 const current = computed(() => app.state.runs[0]?.result ?? evaluate(app.state.items, scenarios[0].values))
+const pendingCount = computed(() => pendingChoices(boardOf(app.state)).length)
 </script>
 
 <template>
@@ -23,7 +25,9 @@ const current = computed(() => app.state.runs[0]?.result ?? evaluate(app.state.i
     <div class="overview-grid">
       <section class="panel"><h2>今日工作</h2><p>{{ meta.scenario }}</p><ol class="inline-list"><li v-for="step in meta.playbook.slice(0, 3)" :key="step">{{ step }}</li></ol></section>
       <section class="panel"><h2>工作区进度</h2><p>{{ app.state.items.length }} 条{{ meta.unit }} · {{ app.state.runs.length }} 份演算 · {{ app.state.handoffs.length }} 份已签发交接凭证</p>
+        <p v-if="pendingCount" class="overview-pending"><StatusPill tone="warn">{{ pendingCount }} 份待选取景</StatusPill>有照片的安全框冲突等待复核员选定，相关照片签发已暂停。</p>
         <RouterLink class="app-link" to="/handoff">查看{{ meta.modules[3] }}</RouterLink>
+        <RouterLink v-if="pendingCount" class="app-link overview-review-link" to="/workbench">去工作台选取景 →</RouterLink>
       </section>
     </div>
   </main>
